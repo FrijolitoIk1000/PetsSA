@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PETS S.A. | Sistema Veterinaria</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #2c3e50; --accent: #18bc9c; --bg: #f8f9fa; }
+        body { background-color: var(--bg); font-family: 'Inter', sans-serif; }
+        .navbar { background: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .btn-accent { background: var(--accent); color: white; border-radius: 8px; }
+        .btn-accent:hover { background: #128f76; color: white; }
+        .section { display: none; padding: 30px 0; }
+        .active-section { display: block; animation: slideUp 0.4s ease; }
+        .gql-console { background: #1e1e1e; color: #a9ffaf; padding: 20px; border-radius: 12px; font-family: 'Fira Code', monospace; min-height: 300px; border: 1px solid #333; }
+        textarea.gql-input { background: #2d2d2d; color: #fff; font-family: monospace; border-radius: 8px; border: 1px solid #444; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">🐾 PETS S.A. CARTAGENA</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link px-3" onclick="showSection('clientes')">Clientes</a>
+            <a class="nav-link px-3" onclick="showSection('mascotas')">Mascotas</a>
+            <a class="nav-link px-3" onclick="showSection('medicamentos')">Medicamentos</a>
+            <a class="nav-link px-3 text-warning fw-bold" onclick="showSection('console')">Consola GraphQL</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <section id="clientes" class="section active-section">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Registrar Propietario</h5>
+                    <form id="formCliente">
+                        <input type="text" id="c_cedula" class="form-control mb-2" placeholder="Cédula" required>
+                        <input type="text" id="c_nombres" class="form-control mb-2" placeholder="Nombres" required>
+                        <input type="text" id="c_apellidos" class="form-control mb-3" placeholder="Apellidos" required>
+                        <button type="submit" class="btn btn-accent w-100">Guardar Cliente</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Base de Datos de Clientes</h5>
+                    <table class="table align-middle">
+                        <thead><tr><th>Cédula</th><th>Nombre</th><th>Acción</th></tr></thead>
+                        <tbody id="listaClientes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mascotas" class="section">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">Nueva Mascota</h5>
+                    <form id="formMascota">
+                        <input type="text" id="m_nombre" class="form-control mb-2" placeholder="Nombre Mascota" required>
+                        <input type="text" id="m_raza" class="form-control mb-2" placeholder="Raza">
+<input type="number" id="m_edad" class="form-control mb-2" placeholder="Edad">
+<input type="number" id="m_peso" class="form-control mb-2" placeholder="Peso">
+                        <select id="m_cliente_select" class="form-select mb-3" required></select>
+                        <button type="submit" class="btn btn-accent w-100">Registrar</button>
+                    </form>
+                </div>
+                <div class="card p-4 bg-light border-dashed">
+                    <h5 class="fw-bold mb-3 text-primary">Asignar Medicamento</h5>
+                    <form id="formAsignar">
+                        <select id="sel_mascota" class="form-select mb-2" required></select>
+                        <select id="sel_medicamento" class="form-select mb-3" required></select>
+                        <button type="submit" class="btn btn-primary w-100">Vincular Tratamiento</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <table class="table">
+                        <thead><tr><th>Nombre</th><th>Dueño</th><th>Acción</th></tr></thead>
+                        <tbody id="listaMascotas"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="medicamentos" class="section">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <h5 class="fw-bold mb-3">Inventario Farmacia</h5>
+                    <form id="formMedicamento">
+                        <input type="text" id="med_nombre" class="form-control mb-2" placeholder="Nombre Medicamento" required>
+                        <input type="text" id="med_dosis" class="form-control mb-3" placeholder="Dosis (ej: 250mg)">
+                        <button type="submit" class="btn btn-accent w-100">Añadir al Stock</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card p-4">
+                    <table class="table">
+                        <thead><tr><th>Nombre</th><th>Dosis</th><th>Acción</th></tr></thead>
+                        <tbody id="listaMedicamentos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="console" class="section">
+        <div class="card shadow-lg overflow-hidden">
+            <div class="card-header bg-dark text-white p-3">
+                <h5 class="m-0 fw-bold">🚀 GraphQL Interactive Console</h5>
+            </div>
+            <div class="card-body bg-dark p-0">
+                <div class="row g-0">
+                    <div class="col-md-6 p-4 border-end border-secondary">
+                        <h6 class="text-secondary mb-3">ESCRIBE TU QUERY:</h6>
+                        <textarea id="gql_input" class="form-control gql-input mb-3" rows="12">query {
+  clientes {
+    id
+    cedula
+    nombres
+  }
+}</textarea>
+                        <button class="btn btn-info w-100 fw-bold" onclick="ejecutarQuery()">EJECUTAR CONSULTA</button>
+                    </div>
+                    <div class="col-md-6 p-4">
+                        <h6 class="text-secondary mb-3">RESPUESTA DEL SERVIDOR:</h6>
+                        <div id="gql_output" class="gql-console">Pulse "Ejecutar" para ver resultados...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+        document.getElementById(id).classList.add('active-section');
+        actualizarTablas();
+    }
+
+    async function actualizarTablas() {
+        await cargarClientes();
+        await cargarMascotas();
+        await cargarMedicamentos();
+    }
+
+    // --- CLIENTES ---
+    async function cargarClientes() {
+        const res = await fetch('/clientes');
+        const data = await res.json();
+        const lista = document.getElementById('listaClientes');
+        const selectM = document.getElementById('m_cliente_select');
+        
+        lista.innerHTML = '';
+        selectM.innerHTML = '<option value="">-- Propietario --</option>';
+
+        data.forEach(c => {
+            lista.innerHTML += `<tr><td>${c.Cedula}</td><td>${c.Nombres}</td><td><button class="btn btn-outline-danger btn-sm" onclick="eliminarCliente(${c.ID})">Eliminar</button></td></tr>`;
+            selectM.innerHTML += `<option value="${c.ID}">${c.Nombres} ${c.Apellidos}</option>`;
+        });
+    }
+
+    document.getElementById('formCliente').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = { cedula: document.getElementById('c_cedula').value, nombres: document.getElementById('c_nombres').value, apellidos: document.getElementById('c_apellidos').value };
+        await fetch('/clientes/create', { method: 'POST', body: JSON.stringify(body) });
+        e.target.reset(); cargarClientes();
+    };
+
+    async function eliminarCliente(id) {
+        if(confirm('¿Eliminar cliente?')) { await fetch(`/clientes/delete?id=${id}`); cargarClientes(); }
+    }
+
+    // --- MASCOTAS ---
+    async function cargarMascotas() {
+        const res = await fetch('/mascotas');
+        const data = await res.json();
+        const selM = document.getElementById('sel_mascota');
+        selM.innerHTML = '<option value="">-- Mascota --</option>';
+
+        document.getElementById('listaMascotas').innerHTML = data.map(m => {
+            selM.innerHTML += `<option value="${m.ID}">${m.Nombre}</option>`;
+            return `<tr><td>${m.Nombre}</td><td>ID Dueño: ${m.ClienteID}</td><td><button class="btn btn-outline-danger btn-sm" onclick="eliminarMascota(${m.ID})">Borrar</button></td></tr>`;
+        }).join('');
+    }
+
+    document.getElementById('formMascota').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = {
+    nombre: document.getElementById('m_nombre').value,
+    raza: document.getElementById('m_raza').value,
+    edad: parseInt(document.getElementById('m_edad').value),
+    peso: parseFloat(document.getElementById('m_peso').value),
+    cliente_id: parseInt(document.getElementById('m_cliente_select').value)
+};
+        await fetch('/mascotas/create', { 
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+});
+        e.target.reset(); cargarMascotas();
+    };
+
+    async function eliminarMascota(id) {
+    if (confirm('¿Eliminar mascota?')) {
+        const response = await fetch(`/mascotas/delete?id=${id}`);
+        if (response.ok) {
+            await cargarMascotas(); // Esto refresca la tabla
+        } else {
+            alert("Error al eliminar del servidor");
+        }
+    }
+}
+
+    // --- MEDICAMENTOS ---
+    async function cargarMedicamentos() {
+        const res = await fetch('/medicamentos');
+        const data = await res.json();
+        const selMed = document.getElementById('sel_medicamento');
+        selMed.innerHTML = '<option value="">-- Medicamento --</option>';
+
+        document.getElementById('listaMedicamentos').innerHTML = data.map(m => {
+            selMed.innerHTML += `<option value="${m.ID}">${m.Nombre}</option>`;
+            return `<tr><td>${m.Nombre}</td><td>${m.Dosis}</td><td><button class="btn btn-outline-danger btn-sm" onclick="eliminarMedicamento(${m.ID})">Borrar</button></td></tr>`;
+        }).join('');
+    }
+
+    document.getElementById('formMedicamento').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = { nombre: document.getElementById('med_nombre').value, dosis: document.getElementById('med_dosis').value };
+        await fetch('/medicamentos/create', { method: 'POST', body: JSON.stringify(body) });
+        e.target.reset(); cargarMedicamentos();
+    };
+
+    async function eliminarMedicamento(id) {
+    if (confirm('¿Eliminar medicamento?')) {
+        const response = await fetch(`/medicamentos/delete?id=${id}`);
+        if (response.ok) {
+            await cargarMedicamentos(); // Esto refresca la tabla
+        }
+    }
+}
+    // --- ASIGNACIÓN ---
+    document.getElementById('formAsignar').onsubmit = async (e) => {
+        e.preventDefault();
+        const body = { mascota_id: parseInt(document.getElementById('sel_mascota').value), medicamento_id: parseInt(document.getElementById('sel_medicamento').value) };
+        await fetch('/mascotas/asignar', { method: 'POST', body: JSON.stringify(body) });
+        alert("Medicina asignada a la mascota correctamente");
+    };
+
+    // --- GRAPHQL ---
+    async function ejecutarQuery() {
+        const query = document.getElementById('gql_input').value;
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: query })
+        });
+        const result = await res.json();
+        document.getElementById('gql_output').innerHTML = `<pre>${JSON.stringify(result.data, null, 2)}</pre>`;
+    }
+
+    actualizarTablas();
+</script>
+</body>
+</html>
